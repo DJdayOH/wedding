@@ -1,0 +1,9 @@
+{
+  "name": "wedding",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/version-assets.mjs",
+    "test": "node --test tests/wedding-form.cjs",
+    "preview": "node scripts/preview.cjs"
+  }
+}

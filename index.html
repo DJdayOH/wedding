@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f4ed">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Wedding Reception Form</title>
+  <link rel="stylesheet" href="wedding.css?v=40f3f22cae1e">
+  <script src="wedding.js?v=16eb197eca8a" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead" id="masthead">
+      <p class="business" id="business" hidden></p>
+      <h1 id="pageTitle">Wedding Reception Form</h1>
+      <p class="prepared" id="prepared" hidden></p>
+      <p class="master-note" id="masterNote" hidden></p>
+      <div class="welcome" id="welcome" hidden></div>
+    </header>
+
+    <section id="loadingView" class="panel waiting" role="status">Opening your form…</section>
+
+    <section id="codeView" class="panel" hidden>
+      <form id="codeForm" novalidate>
+        <h2>Open your form</h2>
+        <p class="help">Your code and ID are in the link or message you were sent. The code looks like ABCDE-FGHJK and the ID looks like ab12.</p>
+        <label class="label" for="codeInput">Your code</label>
+        <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-describedby="codeMessage">
+        <label class="label" for="idInput">Your ID</label>
+        <input id="idInput" class="code-input id-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="codeMessage">
+        <p id="codeMessage" class="field-error" role="alert"></p>
+        <button class="button" type="submit">Open my form</button>
+      </form>
+    </section>
+
+    <section id="hubView" aria-labelledby="hubHeading" hidden>
+      <h2 id="hubHeading" class="hub-heading">Your sections</h2>
+      <p class="hub-note">Open a section, answer its questions, and save. Every question needs an answer unless it says (optional). A green check means the section is finished. When every section is finished, you can review your answers and submit the form.</p>
+      <p id="hubSummary" class="hub-summary" role="status"></p>
+      <ul id="sectionList" class="section-list"></ul>
+      <div id="submitPanel" class="submit-panel" hidden>
+        <p id="submitNote" role="status"></p>
+        <button class="button" id="reviewBtn" type="button">Review and submit</button>
+      </div>
+      <p id="hubSaved" class="hub-saved"></p>
+      <div id="hubPricing"></div>
+    </section>
+
+    <section id="reviewView" aria-labelledby="reviewHeading" hidden>
+      <h2 id="reviewHeading" class="hub-heading" tabindex="-1">Review your answers</h2>
+      <p id="reviewDone" class="hub-summary is-complete" tabindex="-1" hidden></p>
+      <p id="reviewNote" class="hub-note"></p>
+      <div id="reviewBody"></div>
+      <div id="reviewPricing"></div>
+      <div class="save-bar">
+        <p id="submitStatus" class="save-status" role="status"></p>
+        <div class="save-row">
+          <button class="ghost" id="reviewBackBtn" type="button">← Back</button>
+          <button class="button" id="submitBtn" type="button">Submit Form</button>
+        </div>
+      </div>
+    </section>
+
+    <form id="sectionView" novalidate hidden>
+      <div id="sections"></div>
+      <div class="save-bar">
+        <p id="saveStatus" class="save-status" role="status"></p>
+        <div class="save-row">
+          <button class="ghost" id="backBtn" type="button">← Back</button>
+          <button class="button" id="saveBtn" type="submit">Save my answers</button>
+        </div>
+      </div>
+    </form>
+
+    <dialog id="leaveDialog" class="dialog" aria-labelledby="leaveTitle">
+      <h2 id="leaveTitle">Go back without saving?</h2>
+      <p>You have changes in this section that are not saved. If you go back now, they will be lost.</p>
+      <div class="dialog-actions">
+        <button class="ghost" id="leaveBtn" type="button">Go back without saving</button>
+        <button class="button" id="stayBtn" type="button">Keep editing</button>
+      </div>
+    </dialog>
+
+    <dialog id="removeDialog" class="dialog" aria-labelledby="removeTitle">
+      <h2 id="removeTitle"></h2>
+      <p id="removeText"></p>
+      <div class="dialog-actions">
+        <button class="ghost" id="removeYes" type="button">Remove</button>
+        <button class="button" id="removeNo" type="button">Keep</button>
+      </div>
+    </dialog>
+
+    <footer class="footer">
+      <p id="contact" hidden></p>
+      <p id="tagline" hidden></p>
+    </footer>
+  </main>
+</body>
+</html>

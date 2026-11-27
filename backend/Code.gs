@@ -50,7 +50,7 @@ const DEFAULT_SETTINGS = [
   ['Contact info', ''],
   ['Tagline', 'Over 20,000 music selections for dances, parties, and wedding receptions!'],
   ['Form link', 'https://djdayoh.github.io/wedding/'],
-  // This ID opens every form. It is your own view, and it shows who last changed each answer.
+  // This ID opens every form. It is your own view of each one.
   ['Master ID', 'DJAY'],
   ['Pricing title', 'Pricing'],
   ['Pricing note', 'Discounted rate for members and friends.']
@@ -105,10 +105,13 @@ const DEFAULT_QUESTIONS = [
   ['', 'Other introduction and toast notes', 'Paragraph', '', 'Yes', '', 'Anything else we should know about the introductions or toasts.'],
 
   ['Reception and dinner', 'Receiving line', 'Yes / No', '', '', '', 'The two of you, often with your parents, line up to greet each guest, usually as they arrive at the reception.'],
+  ['', 'Cocktail hour', 'Yes / No', '', '', '', 'A social hour before the meal, usually with drinks and hors d\'oeuvres, often while photos are being taken.'],
+  ['', 'Cocktail hour start time', 'Time', '', '', 'Cocktail hour = Yes', ''],
+  ['', 'Music during cocktail hour', 'Yes / No', '', '', 'Cocktail hour = Yes', 'Background music while your guests mingle.'],
+  ['', 'Type of meal', 'Pick one', "Plated dinner, Buffet, Hors d'oeuvres only", 'Yes', '', ''],
   ['', 'Blessing on the food', 'Yes / No', '', '', '', ''],
   ['', 'Blessing by', 'Short answer', '', '', 'Blessing on the food = Yes', ''],
-  ['', 'Type of meal', 'Pick one', "Hors d'oeuvres, Dinner, Both", 'Yes', '', ''],
-  ['', 'Dinner music', 'Yes / No', '', '', '', ''],
+  ['', 'Dinner music', 'Yes / No', '', '', '', 'Background music during the meal.'],
 
   ['Formal and reception events', 'Bride and groom first dance', 'Yes / No', '', '', '', ''],
   ['', 'First dance song', 'Song', '', '', 'Bride and groom first dance = Yes', ''],
@@ -204,7 +207,8 @@ function loadForm_(params) {
     // Lets the page confirm a save whose reply it could not read.
     saveId: CacheService.getScriptCache().get('save:' + code) || ''
   };
-  // Who last changed each answer is shown only in the master view.
+  // Who last changed each answer is sent only for the master ID. The page does not show it;
+  // the Changed by tab is where to look.
   if (invite.master) result.changedBy = readChanges_(book, code, questions);
   return result;
 }

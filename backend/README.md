@@ -46,7 +46,7 @@ Everything works the same, with one difference: the **Wedding form** menu does n
 
 **Two people on one form.** Add a second row with the other person's name and email, copy the form's code into column C, and run the menu item again. They get their own ID and link, and both see and edit the same answers.
 
-**Your own view.** The link in column I opens that form with the master ID. It works like anyone else's view, with two differences: it says "Master view" at the top, and under every answer it shows who changed it last and when. You can review a form at any point, edit it, and submit it on the couple's behalf.
+**Your own view.** The link in column I opens that form with the master ID. It works like anyone else's view, except that it says "Master view" at the top and lets you review the answers at any point, before the form is finished. You can edit a form and submit it on the couple's behalf; your changes are recorded under the master ID. Who changed each answer is not shown on the page: look in the Changed by tab.
 
 To use a code or ID of your own, type it in column C or D before running the menu item (codes need at least 4 letters or numbers; a short or guessable code is easier for a stranger to guess). To cut someone off, delete their ID from the Invites tab; to close a form entirely, delete its code from every row. Saved answers stay in Responses.
 
@@ -93,7 +93,7 @@ After editing `Code.gs` in Apps Script: Deploy → Manage deployments → select
 ## What to know
 
 - **The code is the key.** Anyone who has a person's link can read and change that form's answers, and no other form's. Generated codes are random 10-character strings, so they cannot realistically be guessed.
-- **An ID is a name tag, not a password.** It says who made a change. Someone who has a form's code and learns another ID for it could save under that ID. The master ID is the same: with a form's code it opens that form's master view. Change *Master ID* in Settings if you would rather it not be the default.
+- **An ID is a name tag, not a password.** It says who made a change. Someone who has a form's code and learns another ID for it could save under that ID. The master ID is the same: with a form's code it opens that form as you. Change *Master ID* in Settings if you would rather it not be the default.
 - **Keep the column order** in the Invites, Responses, and Changed by tabs. You can add your own columns to the right of Invites (notes, package, deposit).
 - **Nothing is saved until the person presses Save in a section.** Going back with unsaved changes asks them to confirm first, and so does closing the tab.
 - **Required questions do not block saving.** They decide when a section gets its green check and when the form can be submitted.

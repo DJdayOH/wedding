@@ -9,7 +9,7 @@ const REQUIRED = {
   'Wedding reception date': '2027-06-12', 'Event start time': '17:00', 'Event end time': '23:00',
   'Will there be a wedding or ring ceremony?': 'No', 'Reception start time': '18:00', 'Location name and address': 'The Barn', 'Contact person': 'Sam',
   'Toast or comments': 'No toast or comments', 'Parents of the bride': 'Mr. and Mrs. Ruiz', 'Parents of the groom': 'Mr. and Mrs. Lee',
-  'Bride & groom': 'Mr. and Mrs. Lee', 'Receiving line': 'No', 'Blessing on the food': 'No', 'Dinner music': 'No',
+  'Bride & groom': 'Mr. and Mrs. Lee', 'Receiving line': 'No', 'Cocktail hour': 'No', 'Blessing on the food': 'No', 'Dinner music': 'No',
   'Bride and groom first dance': 'No', 'Cutting of the cake': 'No', 'Bouquet toss': 'No', 'Removal and tossing of garter': 'No',
   'Special last song of the event': 'No', 'DJ lights': 'Yes'
 };
@@ -110,7 +110,7 @@ test('loading returns the form for that invite and records the first open only',
   assert.equal(form.savedAt, '');
   const dinner = form.questions.find(q => q.label === 'Dinner music');
   assert.deepEqual({ ...dinner, options: [...dinner.options], showIf: [...dinner.showIf] },
-    { section: 'Reception and dinner', type: 'choice', label: 'Dinner music', options: ['Yes', 'No'], required: true, showIf: [], help: '' });
+    { section: 'Reception and dinner', type: 'choice', label: 'Dinner music', options: ['Yes', 'No'], required: true, showIf: [], help: 'Background music during the meal.' });
   assert.equal(form.questions.find(q => q.label === 'Mother / son dance song').section, 'Formal and reception events');
   assert.equal(form.questions.some(q => q.label === 'Bridal party dance'), false);
   assert.equal(form.questions.filter(q => q.type === 'note').length, 1);
@@ -178,7 +178,7 @@ test('an unfinished form is saved as it stands, with what is still needed report
   const responses = b.sheet('Responses');
   assert.equal(responses.getLastRow(), 2);
   assert.deepEqual({ ...b.load(codes[0]).answers }, { "Bride's name": 'Ana', "Groom's name": 'Ben' });
-  assert.equal(invites.table()[1][STATUS], '22 answers still needed');
+  assert.equal(invites.table()[1][STATUS], '23 answers still needed');
 
   const { Phone, ...rest } = REQUIRED;
   assert.deepEqual([...b.save(codes[0], rest).missing], ['Phone']);
@@ -225,13 +225,13 @@ test('only current questions and their listed options are stored', () => {
   const questions = b.sheet('Questions');
   const next = questions.getLastRow() + 1;
   questions.getRange(next, 1, 1, 4).setValues([['Music', 'Favorite genres', 'Pick many', 'Pop, Country, Rock']]);
-  const result = b.save(codes[0], { ...REQUIRED, 'Dollar dance': 'Maybe', 'Type of meal': 'Dinner', 'Favorite genres': 'Rock, Jazz, Pop',
+  const result = b.save(codes[0], { ...REQUIRED, 'Dollar dance': 'Maybe', 'Type of meal': 'Buffet', 'Favorite genres': 'Rock, Jazz, Pop',
     'Not a question': 'x', __proto__: 'y', 'Estimated number of guests': { nested: true }, 'Contact person': '  Sam \n  Lee  ' });
   assert.equal(result.status, 'success');
   const responses = b.sheet('Responses');
   const saved = b.load(codes[0]).answers;
   assert.equal(saved['Dollar dance'], undefined);
-  assert.equal(saved['Type of meal'], 'Dinner');
+  assert.equal(saved['Type of meal'], 'Buffet');
   assert.equal(saved['Favorite genres'], 'Pop, Rock');
   assert.equal(saved['Estimated number of guests'], undefined);
   assert.equal(saved['Contact person'], 'Sam Lee');
@@ -316,7 +316,7 @@ test('the form asks for everything except the questions marked optional', () => 
   assert.deepEqual([...new Set(questions.map(q => q.section))], ['General information', 'Wedding or ring ceremony',
     'Introductions and toasts', 'Reception and dinner', 'Formal and reception events', 'Additional comments']);
   // The general section opens with the overall event times, ahead of the ceremony and reception ones.
-  assert.deepEqual(questions.filter(q => q.type === 'time' || q.label.startsWith('Will there')).map(q => q.label),
+  assert.deepEqual(questions.filter(q => q.section === 'General information' && (q.type === 'time' || q.label.startsWith('Will there'))).map(q => q.label),
     ['Event start time', 'Event end time', 'Will there be a wedding or ring ceremony?', 'Ceremony start time', 'Reception start time']);
   // The dances, cake, tosses, last song, and DJ lights share one section; comments have their own at the end.
   const events = questions.filter(q => q.section === 'Formal and reception events').map(q => q.label);
@@ -397,6 +397,30 @@ test('the ceremony is asked about up front and brings its own section', () => {
   const saved = b.load(codes[0]).answers;
   for (const label of [...Object.keys(details), 'Other ceremony notes']) assert.equal(saved[label], undefined);
   assert.deepEqual(missing(b, codes[0], { ...REQUIRED, 'Blessing on the food': 'Yes' }), ['Blessing by']);
+});
+
+test('a cocktail hour brings its start time and music question, and the meal is asked about separately', () => {
+  const { b, codes } = ready('Ana & Ben');
+  const section = b.load(codes[0]).questions.filter(q => q.section === 'Reception and dinner');
+  assert.deepEqual(section.map(q => q.label), ['Receiving line', 'Cocktail hour', 'Cocktail hour start time', 'Music during cocktail hour',
+    'Type of meal', 'Blessing on the food', 'Blessing by', 'Dinner music']);
+  const meal = section.find(q => q.label === 'Type of meal');
+  assert.deepEqual([[...meal.options], meal.required], [['Plated dinner', 'Buffet', "Hors d'oeuvres only"], false]);
+  assert.match(section.find(q => q.label === 'Cocktail hour').help, /hors d'oeuvres/);
+
+  assert.deepEqual(missing(b, codes[0], { ...REQUIRED, 'Cocktail hour': '' }), ['Cocktail hour']);
+  const yes = { ...REQUIRED, 'Cocktail hour': 'Yes' };
+  assert.deepEqual(missing(b, codes[0], yes), ['Cocktail hour start time', 'Music during cocktail hour']);
+  const details = { 'Cocktail hour start time': '16:30', 'Music during cocktail hour': 'Yes', 'Type of meal': "Hors d'oeuvres only" };
+  assert.deepEqual(missing(b, codes[0], { ...yes, ...details }), []);
+  const responses = b.sheet('Responses');
+  const row = responses.table()[1];
+  assert.deepEqual(['Cocktail hour', 'Cocktail hour start time', 'Music during cocktail hour', 'Type of meal'].map(h => row[column(responses, h)]),
+    ['Yes', '4:30 PM', 'Yes', "Hors d'oeuvres only"]);
+  // The earlier meal choices are no longer options, and "No" drops the cocktail hour details.
+  assert.deepEqual(missing(b, codes[0], { ...REQUIRED, ...details, 'Type of meal': 'Both' }), []);
+  const saved = b.load(codes[0]).answers;
+  for (const label of ['Cocktail hour start time', 'Music during cocktail hour', 'Type of meal']) assert.equal(saved[label], undefined);
 });
 
 test('bridal party names are required only for the introductions or toasts that need them', () => {

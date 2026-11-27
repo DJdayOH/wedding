@@ -15,8 +15,7 @@ const removeDialog = $('removeDialog');
 
 let code = '';
 let personId = '';       // the short ID of whoever has the form open
-let master = false;      // the owner's own view, which also shows who last changed each answer
-let changedBy = {};      // master view only: question → "jt24 · Nov 26, 2026 3:47 PM"
+let master = false;      // the owner's own view of a form, opened with the master ID
 let submission = 'none'; // 'none', 'current' (submitted), or 'stale' (changed since submitting)
 let submittedAt = '';
 let pricing = null;
@@ -122,9 +121,7 @@ function buildField(question, index) {
   wrapper.append(label);
   if (help) wrapper.append(help);
 
-  const changed = element('p', 'changed-by');
-  changed.hidden = true;
-  const field = { question, wrapper, error, changed, input: null, target: null };
+  const field = { question, wrapper, error, input: null, target: null };
   if (question.type === 'song') {
     buildSongPicker(field, id, label, describedBy);
   } else if (question.type === 'pairs') {
@@ -188,7 +185,7 @@ function buildField(question, index) {
     field.write = value => { input.value = value; };
     field.target = input;
   }
-  wrapper.append(changed, error);
+  wrapper.append(error);
   return field;
 }
 
@@ -536,15 +533,6 @@ const timeText = iso => {
 const savedTime = () => timeText(savedAt);
 const submittedText = () => timeText(submittedAt) ? `Submitted ${timeText(submittedAt)}.` : 'Submitted.';
 
-// Master view: under each answer, who changed it last.
-function showChangedBy() {
-  for (const field of fields) {
-    const note = master && changedBy[field.question.label];
-    field.changed.textContent = note ? `Last changed by ${note}` : '';
-    field.changed.hidden = !note;
-  }
-}
-
 // The price list from the sheet's Pricing tab, or nothing when that tab is empty.
 function pricingPanel() {
   if (!pricing || !Array.isArray(pricing.items) || !pricing.items.length) return [];
@@ -582,7 +570,6 @@ function render(result) {
   welcome.hidden = !welcome.children.length;
   thanksMessage = settings.thanks || 'Thank you! Your form has been submitted.';
   master = Boolean(result.master);
-  changedBy = (master && result.changedBy) || {};
   submission = result.submission || 'none';
   submittedAt = result.submittedAt || '';
   pricing = result.pricing || null;
@@ -619,7 +606,6 @@ function render(result) {
   savedAnswers = collect();
   savedJson = JSON.stringify(savedAnswers);
   savedAt = result.savedAt || '';
-  showChangedBy();
   updateHub();
   show('hub');
 }
@@ -768,7 +754,6 @@ function renderReview() {
       const text = answerText(field);
       const answer = element('dd', text ? '' : 'review-empty', text || (field.question.required ? 'Still needed' : 'No answer'));
       if (!text && field.question.required) answer.classList.add('review-needed');
-      if (master && changedBy[field.question.label]) answer.append(element('span', 'changed-by', `Last changed by ${changedBy[field.question.label]}`));
       list.append(element('dt', '', field.question.label), answer);
     }
     card.append(head, list);
@@ -947,7 +932,7 @@ async function sendAnswers(answers) {
     // The save can land even when its reply cannot be read, so ask the sheet before reporting a failure.
     const check = await api({ action: 'load', code, id: personId });
     if (check.status === 'success' && check.saveId === saveId) {
-      return { status: 'success', savedAt: check.savedAt, submission: check.submission, changedBy: check.changedBy };
+      return { status: 'success', savedAt: check.savedAt, submission: check.submission };
     }
     throw error;
   }
@@ -963,7 +948,7 @@ views.section.addEventListener('submit', async event => {
   saveBtn.setAttribute('aria-disabled', 'true');
   setStatus('Saving…');
   // Only the answers that differ from what is saved are sent, so nobody else's changes to
-  // the rest of the form are overwritten and each answer keeps the name of who changed it last.
+  // the rest of the form are overwritten and the sheet can record who changed each answer last.
   const answers = collect();
   const changes = {};
   for (const [label, value] of Object.entries(answers)) {
@@ -976,11 +961,6 @@ views.section.addEventListener('submit', async event => {
       savedJson = JSON.stringify(answers);
       savedAt = result.savedAt || savedAt;
       submission = result.submission || submission;
-      if (master) {
-        if (result.changedBy) changedBy = result.changedBy;
-        else if (result.stamp) for (const label of result.changed || []) changedBy[label] = result.stamp;
-        showChangedBy();
-      }
       // Anything typed while the save was in flight is still unsaved.
       if (isDirty()) return setStatus('You have unsaved changes.');
       const needed = stillNeeded(section);

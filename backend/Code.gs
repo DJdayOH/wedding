@@ -48,7 +48,7 @@ const DEFAULT_SETTINGS = [
     'Fill in what you know now and save. You can come back to this same link any time to add or change answers.'],
   ['Thank-you message', 'Thank you! Your form has been submitted. If anything changes, come back to this same link, update your answers, and submit again.'],
   ['Contact info', ''],
-  ['Tagline', 'Over 20,000 music selections for dances, parties, and wedding receptions!'],
+  ['Tagline', 'From the first dance to the last song: Music services for dances, parties, and wedding receptions.'],
   ['Form link', 'https://djdayoh.github.io/wedding/'],
   // This ID opens every form. It is your own view of each one.
   ['Master ID', 'DJAY'],

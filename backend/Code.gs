@@ -47,7 +47,6 @@ const DEFAULT_SETTINGS = [
     'Most people know the basics of a wedding reception, but the list of reception highlights below will help you choose which events to include in yours.\n' +
     'Fill in what you know now and save. You can come back to this same link any time to add or change answers.'],
   ['Thank-you message', 'Thank you! Your form has been submitted. If anything changes, come back to this same link, update your answers, and submit again.'],
-  ['Contact info', ''],
   ['Tagline', 'From the first dance to the last song: Music services for dances, parties, and wedding receptions.'],
   ['Form link', 'https://djdayoh.github.io/wedding/'],
   // This ID opens every form. It is your own view of each one.
@@ -194,7 +193,6 @@ function loadForm_(params) {
       title: settings['page title'] || '',
       welcome: settings['welcome message'] || '',
       thanks: settings['thank-you message'] || '',
-      contact: settings['contact info'] || '',
       tagline: settings['tagline'] || ''
     },
     pricing: readPricing_(book, settings),

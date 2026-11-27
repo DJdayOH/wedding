@@ -30,6 +30,7 @@ let thanksMessage = '';
 let saving = false;
 let submitting = false;
 let leaving = false;
+let cameFromReview = false;  // whether the open section was reached from the review page
 let onRemove = null;  // what to do when the "remove this?" dialog is confirmed
 
 const normalizeCode = value => String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -577,7 +578,6 @@ function render(result) {
   }
   setText('business', settings.business);
   setText('prepared', result.name ? `Prepared for ${result.name}` : '');
-  setText('contact', settings.contact);
   setText('tagline', settings.tagline);
   const welcome = $('welcome');
   welcome.replaceChildren(...String(settings.welcome || '').split(/\n+/).filter(line => line.trim())
@@ -628,9 +628,10 @@ function render(result) {
 function addSection(name) {
   const index = sections.length;
   const card = element('section', 'section');
+  const eyebrow = element('p', 'eyebrow');
   const heading = element('h2', '', name || 'More questions');
   heading.tabIndex = -1;
-  card.append(heading);
+  card.append(eyebrow, heading);
   $('sections').append(card);
 
   const entry = document.createElement('li');
@@ -647,7 +648,7 @@ function addSection(name) {
   entry.append(link);
   $('sectionList').append(entry);
 
-  const section = { name, card, heading, entry, link, progress, items: [], fields: [], empty: false };
+  const section = { name, card, eyebrow, heading, entry, link, progress, items: [], fields: [], empty: false };
   sections.push(section);
   return section;
 }
@@ -673,6 +674,12 @@ function updateHub() {
   const summary = $('hubSummary');
   summary.textContent = submitted ? thanksMessage : complete ? 'Every section is complete.' : `${finished} of ${total} sections complete`;
   summary.classList.toggle('is-complete', submitted);
+  // The bar under the count; it gives way to the thank-you message once the form is submitted.
+  const bar = $('hubProgress');
+  bar.hidden = submitted || total === 0;
+  bar.setAttribute('aria-valuemax', total);
+  bar.setAttribute('aria-valuenow', finished);
+  bar.firstElementChild.style.width = total ? `${Math.round(finished / total * 100)}%` : '0';
   $('hubSaved').textContent = savedTime() ? `Last saved ${savedTime()}` : '';
 
   // Reviewing and submitting open up once everything needed is in. The master view can always review.
@@ -702,11 +709,14 @@ function showSection(index) {
   openSection = index;
   applyVisibility();
   const section = sections[index];
+  const listed = listedSections();
+  section.eyebrow.textContent = `Section ${listed.indexOf(section) + 1} of ${listed.length}`;
   // Returning to a half-finished section: point out what is left.
   const needed = stillNeeded(section);
   const required = section.fields.filter(field => !field.wrapper.hidden && field.question.required);
   for (const field of section.fields) setMark(field, needed.length < required.length && needed.includes(field) ? 'Still needed.' : '', 'needed');
   showSavedStatus();
+  updateBar();
   show('section');
   window.scrollTo(0, 0);
   section.heading.focus({ preventScroll: true });
@@ -746,9 +756,10 @@ function answerText(field) {
   return value;
 }
 
-function goToSection(index) {
+function goToSection(index, fromReview = false) {
   // A history entry per section makes the phone's own Back button return to where it was opened from.
-  history.pushState({ section: index }, '', `${location.search}#section-${index + 1}`);
+  history.pushState({ section: index, fromReview }, '', `${location.search}#section-${index + 1}`);
+  cameFromReview = fromReview;
   showSection(index);
 }
 
@@ -761,7 +772,7 @@ function renderReview() {
     const head = element('div', 'review-head');
     const edit = ghostButton('Edit');
     edit.setAttribute('aria-label', `Edit ${section.heading.textContent}`);
-    edit.addEventListener('click', () => goToSection(index));
+    edit.addEventListener('click', () => goToSection(index, true));
     head.append(element('h3', '', section.heading.textContent), edit);
     const list = element('dl', 'review-list');
     for (const field of section.fields) {
@@ -849,6 +860,28 @@ $('submitBtn').addEventListener('click', async () => {
   }
 });
 
+// Something in the open section still has to be saved or sorted out: a changed answer, or
+// typing that has not been turned into an answer yet, such as a half-finished song search.
+function hasWork() {
+  if (openSection === null) return false;
+  return isDirty() || sections[openSection].fields.some(field => !field.wrapper.hidden && field.problem && Boolean(field.problem()));
+}
+
+// With nothing to save, the main button is the way back. With something to save it saves,
+// and a separate Back button offers to leave without saving.
+function updateBar() {
+  if (saving) return;
+  const work = hasWork();
+  saveBtn.type = work ? 'submit' : 'button';
+  saveBtn.textContent = work ? 'Save my answers' : cameFromReview ? '← Back to review' : '← Back to sections';
+  $('backBtn').hidden = !work;
+}
+
+saveBtn.addEventListener('click', () => {
+  // With something to save, the click submits the form and the save handler takes over.
+  if (saving || hasWork()) return;
+  history.back();
+});
 $('backBtn').addEventListener('click', () => {
   if (saving) return;
   if (isDirty()) return leaveDialog.showModal();
@@ -865,13 +898,14 @@ window.addEventListener('popstate', event => {
   if (!sections.length) return;
   if (openSection !== null && isDirty() && !leaving) {
     // The browser's own Back button was used with unsaved changes: stay until the person decides.
-    history.pushState({ section: openSection }, '', `${location.search}#section-${openSection + 1}`);
+    history.pushState({ section: openSection, fromReview: cameFromReview }, '', `${location.search}#section-${openSection + 1}`);
     if (!leaveDialog.open) leaveDialog.showModal();
     return;
   }
   leaving = false;
   const state = event.state || {};
   const target = Number.isInteger(state.section) ? state.section : null;
+  cameFromReview = Boolean(state.fromReview);
   if (target !== null && sections[target] && !sections[target].empty) showSection(target);
   else if (state.review && (master || formComplete())) showReview();
   else showHub();
@@ -935,6 +969,7 @@ function onEdit(event) {
   applyVisibility();
   if (isDirty()) setStatus('You have unsaved changes.');
   else showSavedStatus();
+  updateBar();
 }
 views.section.addEventListener('input', onEdit);
 views.section.addEventListener('change', onEdit);
@@ -955,7 +990,8 @@ async function sendAnswers(answers) {
 
 views.section.addEventListener('submit', async event => {
   event.preventDefault();
-  if (saving || openSection === null) return;
+  // Pressing Enter in a text box with nothing to save does nothing.
+  if (saving || openSection === null || !hasWork()) return;
   const section = sections[openSection];
   if (!checkAnswers(section)) return setStatus('Some answers need a look before saving.', 'error');
   saving = true;
@@ -992,6 +1028,7 @@ views.section.addEventListener('submit', async event => {
   } finally {
     saving = false;
     setBusy(saveBtn, '');
+    updateBar();
   }
 });
 

@@ -1,4 +1,21 @@
-/* Wedding form. Hand-written and separate from the song request app's Tailwind build. */
+/* Wedding form. Hand-written; there is no CSS build step. */
+
+/* Headings use Cormorant Garamond, served from this site so no outside font service is called. */
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("fonts/cormorant-garamond.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/cormorant-garamond-italic.woff2") format("woff2");
+}
+
 :root {
   color-scheme: light;
   --paper: #f8f4ed;
@@ -15,6 +32,12 @@
   --needed: #86560a;
   --done: #2e7d4f;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --display: "Cormorant Garamond", var(--serif);
+  --shadow: 0 1px 2px rgb(60 48 30 / .05), 0 10px 26px -14px rgb(60 48 30 / .22);
+  --shadow-lift: 0 2px 4px rgb(60 48 30 / .06), 0 16px 32px -14px rgb(60 48 30 / .32);
+  --ring: 0 0 0 3px rgb(79 102 80 / .2);
+  /* A hairline with a small diamond at its centre, used under the title and above the footer. */
+  --ornament: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='10' viewBox='0 0 132 10'%3E%3Cpath d='M0 5h52M80 5h52' stroke='%23b3915c'/%3E%3Cpath d='M66 .8 70.2 5 66 9.2 61.8 5z' fill='%23b3915c'/%3E%3Ccircle cx='56' cy='5' r='1.2' fill='%23b3915c'/%3E%3Ccircle cx='76' cy='5' r='1.2' fill='%23b3915c'/%3E%3C/svg%3E");
   --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 }
 
@@ -25,45 +48,60 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100dvh;
-  background: var(--paper);
+  background: radial-gradient(90% 440px at 50% 0, #fffdf8 0, rgb(255 253 248 / 0) 100%) no-repeat, var(--paper);
   color: var(--ink);
   font: 16px/1.55 var(--sans);
   -webkit-text-size-adjust: 100%;
+}
+/* A slim band of the two brand colours across the very top of the page */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent-deep), var(--accent) 30%, var(--gold) 50%, var(--accent) 70%, var(--accent-deep));
 }
 
 .page {
   max-width: 680px;
   margin: 0 auto;
-  padding: 44px 20px max(28px, env(safe-area-inset-bottom));
+  padding: 54px 20px max(28px, env(safe-area-inset-bottom));
 }
 
 /* Masthead */
-.masthead { text-align: center; margin-bottom: 32px; }
+.masthead { text-align: center; margin-bottom: 36px; }
 .business {
-  margin: 0 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 0 0 16px;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: .3em;
+  letter-spacing: .34em;
+  text-indent: .34em;
   text-transform: uppercase;
   color: var(--accent);
 }
+.business::before, .business::after { content: ""; flex: 0 0 26px; height: 1px; background: var(--gold); }
 h1 {
   margin: 0;
-  font: 500 clamp(32px, 8vw, 46px)/1.12 var(--serif);
-  letter-spacing: -.01em;
+  font: 500 clamp(40px, 11vw, 60px)/1.04 var(--display);
+  letter-spacing: -.005em;
   text-wrap: balance;
 }
 h1::after {
   content: "";
   display: block;
-  width: 56px;
-  height: 1px;
+  width: 132px;
+  height: 10px;
   margin: 22px auto 0;
-  background: var(--gold);
+  background: var(--ornament) center / contain no-repeat;
 }
 .prepared {
-  margin: 20px 0 0;
-  font: italic 19px/1.4 var(--serif);
+  margin: 18px 0 0;
+  font: italic 500 24px/1.3 var(--display);
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -87,16 +125,30 @@ h1::after {
 .panel, .section {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 26px 22px;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 28px 22px;
   margin-bottom: 18px;
 }
 .waiting { text-align: center; color: var(--muted); }
+.waiting::before {
+  content: "";
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin: 0 auto 12px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
 h2 {
   margin: 0 0 4px;
-  font: 500 25px/1.2 var(--serif);
+  font: 600 31px/1.12 var(--display);
   text-wrap: balance;
 }
+/* "Section 2 of 5", above a section's title */
+.eyebrow { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
 .section > h2 { padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
 .note { margin: 18px 0 0; color: var(--muted); font-size: 15px; }
 
@@ -116,8 +168,9 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; }
   color: inherit;
   background: #fff;
   border: 1px solid var(--field-line);
-  border-radius: 9px;
+  border-radius: 10px;
   appearance: none;
+  transition: border-color .15s, box-shadow .15s;
 }
 .field textarea { min-height: 104px; resize: vertical; }
 .field input[type="date"], .field input[type="time"] { max-width: 240px; }
@@ -125,7 +178,15 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; }
 .code-input { font-size: 20px; letter-spacing: .12em; text-transform: uppercase; }
 .id-input { text-transform: none; }
 
-:is(.field, #codeForm) :is(input, textarea):focus-visible, .button:focus-visible, .clear:focus-visible, .ghost:focus-visible {
+/* Text boxes show focus as a coloured border with a soft ring. The transparent outline is
+   what a high-contrast mode draws instead. */
+:is(.field, #codeForm) :is(input:not([type="radio"], [type="checkbox"]), textarea):focus {
+  outline: 2px solid transparent;
+  outline-offset: 1px;
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+.choice input:focus-visible, .button:focus-visible, .clear:focus-visible, .ghost:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -145,10 +206,12 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; }
   padding: 9px 16px 9px 13px;
   background: #fff;
   border: 1px solid var(--field-line);
-  border-radius: 9px;
+  border-radius: 10px;
   cursor: pointer;
   overflow-wrap: anywhere;
+  transition: border-color .15s, background-color .15s, box-shadow .15s;
 }
+.choice:hover { border-color: var(--accent); }
 .choice input { flex-shrink: 0; width: 19px; height: 19px; margin: 0; accent-color: var(--accent); }
 .choice:has(input:checked) { background: var(--accent-wash); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .clear {
@@ -214,11 +277,12 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; }
   color: var(--accent-deep);
   background: #fff;
   border: 1px solid var(--field-line);
-  border-radius: 9px;
+  border-radius: 10px;
   cursor: pointer;
   touch-action: manipulation;
+  transition: border-color .15s, background-color .15s;
 }
-.ghost:hover { border-color: var(--accent); }
+.ghost:hover { border-color: var(--accent); background: var(--accent-wash); }
 .song-manual .song-status { margin-top: 0; }
 .sub-label { display: block; margin: 12px 0 6px; font-size: 14px; font-weight: 600; }
 .song-chosen {
@@ -253,14 +317,18 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; }
   padding: 12px 26px;
   font: inherit;
   font-weight: 650;
+  letter-spacing: .01em;
   color: #fff;
-  background: var(--accent);
+  background: linear-gradient(180deg, #5a735c, var(--accent));
   border: 0;
   border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), 0 1px 2px rgb(43 39 35 / .25), 0 8px 18px -8px rgb(61 81 63 / .6);
   cursor: pointer;
   touch-action: manipulation;
+  transition: background .15s, box-shadow .15s, transform .08s;
 }
-.button:hover { background: var(--accent-deep); }
+.button:hover { background: linear-gradient(180deg, var(--accent), var(--accent-deep)); }
+.button:active { transform: translateY(1px); box-shadow: inset 0 1px 3px rgb(0 0 0 / .25); }
 .button[aria-disabled="true"] { opacity: .65; cursor: progress; }
 /* A spinner in front of the label while the button's request is in flight */
 .button.is-busy { opacity: .85; }
@@ -285,18 +353,22 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; }
 #codeForm .help { margin-top: 8px; }
 
 /* Section list */
-.hub-heading { margin: 0 0 8px; }
+.hub-heading { margin: 0 0 8px; font-size: 34px; }
 .hub-note { margin: 0 0 18px; font-size: 15px; color: var(--muted); }
 .hub-summary { margin: 0 0 14px; font-weight: 600; }
 .hub-summary:empty, .hub-saved:empty { display: none; }
 .hub-summary.is-complete {
-  padding: 14px 16px;
+  padding: 16px 18px;
   background: var(--accent-wash);
   border: 1px solid var(--accent);
-  border-radius: 10px;
-  font: 500 18px/1.45 var(--serif);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font: 600 22px/1.3 var(--display);
   color: var(--accent-deep);
 }
+/* How far along the form is, under the count of finished sections */
+.progress { height: 6px; margin: 0 0 16px; overflow: hidden; background: var(--line); border-radius: 999px; }
+.progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--done)); border-radius: inherit; transition: width .5s ease; }
 .hub-saved { margin: 14px 0 0; text-align: center; font-size: 14px; color: var(--muted); }
 .section-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .section-link {
@@ -304,31 +376,36 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; }
   align-items: center;
   gap: 14px;
   width: 100%;
-  min-height: 68px;
-  padding: 12px 16px;
+  min-height: 76px;
+  padding: 14px 16px;
   font: inherit;
   color: inherit;
   text-align: left;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
   cursor: pointer;
   touch-action: manipulation;
+  transition: border-color .15s, box-shadow .2s, transform .2s;
 }
-.section-link:hover { border-color: var(--accent); }
+.section-link:hover { border-color: var(--accent); box-shadow: var(--shadow-lift); transform: translateY(-1px); }
+.section-link:active { transform: none; box-shadow: var(--shadow); }
+.section-link:hover .chevron { color: var(--accent); transform: translateX(3px); }
 .section-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .check { flex-shrink: 0; display: block; }
 .check circle { fill: none; stroke: var(--field-line); stroke-width: 1.5; }
 .check path { fill: none; stroke: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .is-complete .check circle { fill: var(--done); stroke: var(--done); }
 .is-complete .check path { stroke: #fff; }
+.is-complete .check { filter: drop-shadow(0 2px 4px rgb(46 125 79 / .3)); }
 /* A section with nothing required gets no circle at all, so it never looks unfinished or checked. */
 .is-optional .check { visibility: hidden; }
 .section-link-text { flex: 1; min-width: 0; }
-.section-name { display: block; font: 500 20px/1.25 var(--serif); overflow-wrap: anywhere; }
+.section-name { display: block; font: 600 24px/1.15 var(--display); overflow-wrap: anywhere; }
 .section-progress { display: block; margin-top: 2px; font-size: 14px; color: var(--muted); }
 .is-complete .section-progress { color: var(--done); font-weight: 600; }
-.chevron { flex-shrink: 0; font-size: 26px; line-height: 1; color: var(--muted); }
+.chevron { flex-shrink: 0; font-size: 26px; line-height: 1; color: var(--muted); transition: color .15s, transform .2s; }
 
 /* Review and submit */
 .submit-panel {
@@ -337,13 +414,14 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; }
   text-align: center;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
 }
 .submit-panel p { margin: 0 0 14px; color: var(--muted); }
 .submit-panel .button, .submit-panel .ghost { width: 100%; min-height: 50px; border-radius: 10px; }
 #reviewHeading:focus, #reviewDone:focus { outline: none; }
 .review-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-.review-head h3 { margin: 0; font: 500 21px/1.25 var(--serif); overflow-wrap: anywhere; }
+.review-head h3 { margin: 0; font: 600 25px/1.15 var(--display); overflow-wrap: anywhere; }
 .review-head .ghost { flex-shrink: 0; }
 .review-list { margin: 0; }
 .review-list dt { margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--muted); overflow-wrap: anywhere; }
@@ -355,13 +433,14 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; }
 #hubPricing { margin-top: 26px; }
 .pricing-note { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
 .price-list { list-style: none; margin: 12px 0 0; padding: 0; }
-.price-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 12px 0; }
-.price-list li + li { border-top: 1px solid var(--line); }
+/* Each service is joined to its price by a dotted leader, like a printed price list. */
+.price-list li { display: grid; grid-template-columns: minmax(0, auto) minmax(18px, 1fr) auto; align-items: baseline; column-gap: 10px; padding: 10px 0; }
+.price-list li::before { content: ""; grid-area: 1 / 2; border-bottom: 2px dotted var(--field-line); transform: translateY(-4px); }
 .price-list li:last-child { padding-bottom: 0; }
-.price-text { min-width: 0; }
-.price-name { display: block; font-weight: 600; overflow-wrap: anywhere; }
-.price-details { display: block; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
-.price-amount { flex-shrink: 0; font: 500 19px/1.3 var(--serif); white-space: nowrap; }
+.price-text { display: contents; }
+.price-name { grid-area: 1 / 1; font-weight: 600; overflow-wrap: anywhere; }
+.price-details { grid-area: 2 / 1 / auto / -1; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.price-amount { grid-area: 1 / 3; font: 600 24px/1.1 var(--display); white-space: nowrap; }
 
 /* One section's form. The bar stays on screen so Save and Back are always in reach. */
 .section > h2:focus { outline: none; }
@@ -373,6 +452,7 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; }
   padding: 10px 20px max(12px, env(safe-area-inset-bottom));
   background: color-mix(in srgb, var(--paper) 94%, transparent);
   border-top: 1px solid var(--line);
+  box-shadow: 0 -10px 24px -20px rgb(60 48 30 / .45);
   backdrop-filter: blur(8px);
 }
 .save-status { margin: 0 0 8px; text-align: center; font-size: 14px; color: var(--muted); }
@@ -388,16 +468,28 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; }
   color: var(--ink);
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px -20px rgb(43 39 35 / .5);
 }
-.dialog::backdrop { background: rgb(43 39 35 / .45); }
+.dialog[open] { animation: rise .2s ease-out backwards; }
+.dialog::backdrop { background: rgb(43 39 35 / .45); backdrop-filter: blur(2px); }
 .dialog p { margin: 10px 0 20px; color: var(--muted); }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 .dialog-actions .ghost { min-height: 50px; border-radius: 10px; }
 
-.footer { margin-top: 26px; text-align: center; font-size: 13px; color: var(--muted); }
+.footer { margin-top: 34px; text-align: center; font-size: 13px; color: var(--muted); }
+.footer::before { content: ""; display: block; width: 132px; height: 10px; margin: 0 auto 18px; background: var(--ornament) center / contain no-repeat; }
 .footer p { margin: 0 0 8px; overflow-wrap: anywhere; white-space: pre-line; }
-#tagline { font-style: italic; }
+#tagline { font: italic 500 18px/1.35 var(--display); }
+
+/* Each screen eases in as it opens. */
+#codeView, #hubView, #sectionView, #reviewView { animation: rise .32s ease-out backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  #codeView, #hubView, #sectionView, #reviewView, .dialog[open] { animation: none; }
+  .button, .ghost, .choice, .section-link, .chevron, .progress span, .field input, .field textarea { transition: none; }
+  .section-link:hover, .section-link:hover .chevron, .button:active { transform: none; }
+}
 
 @media (max-width: 420px) {
   .panel, .section { padding: 22px 16px; }

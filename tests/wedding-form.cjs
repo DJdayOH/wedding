@@ -66,7 +66,9 @@ test('setup creates every tab once and keeps later edits', () => {
   assert.equal(questions.getLastRow(), count);
   assert.equal(questions.table()[1][1], 'Partner one');
   assert.equal(b.sheet('Settings').table()[2][1], 'Our planner');
-  assert.equal(b.sheet('Settings').getLastRow(), 11);
+  assert.equal(b.sheet('Settings').getLastRow(), 10);
+  // No contact details are kept in or sent by the form.
+  assert.equal(JSON.stringify(b.sheet('Settings').table()).toLowerCase().includes('contact'), false);
 });
 
 test('every invited name gets a distinct code and link, and existing codes are kept', () => {
@@ -106,6 +108,7 @@ test('loading returns the form for that invite and records the first open only',
   assert.equal(form.status, 'success');
   assert.equal(form.name, 'Ana & Ben');
   assert.equal(form.settings.title, 'Wedding Reception Form');
+  assert.deepEqual(Object.keys(form.settings), ['business', 'title', 'welcome', 'thanks', 'tagline']);
   assert.deepEqual(form.answers, {});
   assert.equal(form.savedAt, '');
   const dinner = form.questions.find(q => q.label === 'Dinner music');

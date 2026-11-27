@@ -8,7 +8,7 @@ const { createBackend } = require('../tests/helpers/fake-sheets.cjs');
 const PORT = Number(process.env.PORT) || 8123;
 const ROOT = path.join(__dirname, '..');
 const ORIGIN = `http://localhost:${PORT}`;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' };
 
 const backend = createBackend();
 backend.context.setup();
@@ -22,7 +22,6 @@ invites.getRange(2, 1, 3, 4).setValues([
 const settings = backend.sheet('Settings');
 const settingRow = name => settings.table().findIndex(row => row[0] === name) + 1;
 settings.getRange(settingRow('Form link'), 2).setValue(`${ORIGIN}/`);
-settings.getRange(settingRow('Contact info'), 2).setValue('Cell: 555-0100 · dj@example.com (sample contact line)');
 backend.context.createInviteCodes();
 
 const escapeHtml = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -57,7 +56,8 @@ http.createServer((req, res) => {
   let file = decodeURIComponent(url.pathname);
   if (file.endsWith('/')) file += 'index.html';
   const full = path.join(ROOT, file);
-  if (!['/index.html', '/wedding.css', '/wedding.js'].includes(file) || !fs.existsSync(full)) return send(404, 'text/plain', 'Not found');
+  const allowed = ['/index.html', '/wedding.css', '/wedding.js'].includes(file) || /^\/fonts\/[\w-]+\.woff2$/.test(file);
+  if (!allowed || !fs.existsSync(full)) return send(404, 'text/plain', 'Not found');
   let body = fs.readFileSync(full);
   // Point the page at this preview backend without touching the real file.
   if (file === '/wedding.js') body = body.toString().replace(/const WEDDING_API_URL = '[^']*';/, "const WEDDING_API_URL = '/api';");

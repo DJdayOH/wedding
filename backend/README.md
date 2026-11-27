@@ -13,7 +13,7 @@ Answers save to one row of your spreadsheet, and a second tab records who last c
 3. **Create the tabs.** In the Apps Script editor, choose `setup` in the function dropdown and press Run. Approve the permission prompt (it asks for access to this spreadsheet). The sheet now has six tabs: Invites, Questions, Settings, Pricing, Responses, Changed by. Reload the sheet to see the new **Wedding form** menu.
 4. **Deploy the web app.** In the Apps Script editor: Deploy → New deployment → type **Web app**. Set *Execute as* to **Me** and *Who has access* to **Anyone**. Deploy, then copy the web app URL (it ends in `/exec`).
 5. **Connect the page.** Paste that URL between the quotes on the `WEDDING_API_URL` line at the top of `wedding.js`. Run `npm run build`, then commit and push so GitHub Pages publishes it.
-6. **Check the Settings tab.** Fill in *Contact info* (phone and email); it is shown at the bottom of the form and is kept in the sheet rather than in this public repository. Look over *Master ID*, *Pricing title*, and *Pricing note*.
+6. **Check the Settings tab.** Look over the welcome message, *Tagline*, *Master ID*, *Pricing title*, and *Pricing note*. The form shows no phone number or email address; people reply to whatever message you sent their link in.
 7. **Check the Pricing tab.** It starts with the current price list. Edit it there whenever prices change.
 
 ### If the script was not created from inside the spreadsheet
@@ -84,7 +84,7 @@ Reorder rows to reorder the form. If you reword a question, new answers go in a 
 
 The **Pricing** tab is the price list shown on the form: one row per service, with its price and an optional line of details. Prices appear exactly as typed, so include the `$`. Empty the tab to show no price list. The heading and the line under it are *Pricing title* and *Pricing note* in the Settings tab. Everyone with a form sees the same list.
 
-The **Settings** tab also holds the page title, welcome message, thank-you message (shown after a form is submitted), contact info, tagline, the form link used to build each person's link, and the master ID.
+The **Settings** tab also holds the page title, welcome message, thank-you message (shown after a form is submitted), tagline, the form link used to build each person's link, and the master ID.
 
 ## Changing the script later
 

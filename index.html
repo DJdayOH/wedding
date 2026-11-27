@@ -7,8 +7,9 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <title>Wedding Reception Form</title>
-  <link rel="stylesheet" href="wedding.css?v=109cc54534fd">
-  <script src="wedding.js?v=5b8526f49b50" defer></script>
+  <link rel="preload" href="fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="wedding.css?v=2dfe96f3ca8f">
+  <script src="wedding.js?v=b3a51200f270" defer></script>
 </head>
 <body>
   <main class="page">
@@ -39,6 +40,7 @@
       <h2 id="hubHeading" class="hub-heading">Your sections</h2>
       <p class="hub-note">Open a section, answer its questions, and save. Every question needs an answer unless it says (optional). A green check means the section is finished. When every section is finished, you can review your answers and submit the form.</p>
       <p id="hubSummary" class="hub-summary" role="status"></p>
+      <div id="hubProgress" class="progress" role="progressbar" aria-label="Sections complete" aria-valuemin="0" hidden><span></span></div>
       <ul id="sectionList" class="section-list"></ul>
       <div id="submitPanel" class="submit-panel" hidden>
         <p id="submitNote" role="status"></p>
@@ -93,7 +95,6 @@
     </dialog>
 
     <footer class="footer">
-      <p id="contact" hidden></p>
       <p id="tagline" hidden></p>
     </footer>
   </main>

@@ -262,6 +262,24 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; }
 }
 .button:hover { background: var(--accent-deep); }
 .button[aria-disabled="true"] { opacity: .65; cursor: progress; }
+/* A spinner in front of the label while the button's request is in flight */
+.button.is-busy { opacity: .85; }
+.button.is-busy::before {
+  content: "";
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: .6em;
+  vertical-align: -.18em;
+  border: 2px solid rgb(255 255 255 / .35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .button.is-busy::before { animation-duration: 2.4s; }
+}
 #codeForm .button { width: 100%; margin-top: 18px; }
 #codeForm .label { margin-top: 20px; }
 #codeForm .help { margin-top: 8px; }

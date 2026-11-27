@@ -41,6 +41,21 @@ function show(name) {
   $('masthead').hidden = name === 'section' || name === 'review';
 }
 
+// While a button's request is in flight it shows a spinner and what it is doing. It is not
+// given the disabled attribute, which would drop keyboard focus from it mid-request.
+function setBusy(button, label) {
+  if (label) {
+    button.dataset.label = button.textContent;
+    button.textContent = label;
+  } else if (button.dataset.label) {
+    button.textContent = button.dataset.label;
+    delete button.dataset.label;
+  }
+  button.classList.toggle('is-busy', Boolean(label));
+  button.toggleAttribute('aria-disabled', Boolean(label));
+  if (label) button.setAttribute('aria-disabled', 'true');
+}
+
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -800,7 +815,7 @@ $('submitBtn').addEventListener('click', async () => {
   const status = $('submitStatus');
   const fail = text => { status.textContent = text; status.className = 'save-status is-error'; };
   submitting = true;
-  button.setAttribute('aria-disabled', 'true');
+  setBusy(button, 'Submitting…');
   status.className = 'save-status';
   status.textContent = 'Submitting…';
   try {
@@ -830,7 +845,7 @@ $('submitBtn').addEventListener('click', async () => {
     fail('We could not submit the form. Check your connection and try again. Your answers are still saved.');
   } finally {
     submitting = false;
-    button.removeAttribute('aria-disabled');
+    setBusy(button, '');
   }
 });
 
@@ -944,8 +959,7 @@ views.section.addEventListener('submit', async event => {
   const section = sections[openSection];
   if (!checkAnswers(section)) return setStatus('Some answers need a look before saving.', 'error');
   saving = true;
-  // Not the disabled attribute: that would drop keyboard focus from the button mid-save.
-  saveBtn.setAttribute('aria-disabled', 'true');
+  setBusy(saveBtn, 'Saving…');
   setStatus('Saving…');
   // Only the answers that differ from what is saved are sent, so nobody else's changes to
   // the rest of the form are overwritten and the sheet can record who changed each answer last.
@@ -977,7 +991,7 @@ views.section.addEventListener('submit', async event => {
     setStatus('We could not save your answers. Check your connection and try again. Nothing you typed is lost.', 'error');
   } finally {
     saving = false;
-    saveBtn.removeAttribute('aria-disabled');
+    setBusy(saveBtn, '');
   }
 });
 

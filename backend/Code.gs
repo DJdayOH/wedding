@@ -105,10 +105,9 @@ const DEFAULT_QUESTIONS = [
   ['', 'Other introduction and toast notes', 'Paragraph', '', 'Yes', '', 'Anything else we should know about the introductions or toasts.'],
 
   ['Reception and dinner', 'Receiving line', 'Yes / No', '', '', '', 'The two of you, often with your parents, line up to greet each guest, usually as they arrive at the reception.'],
-  ['', 'Cocktail hour', 'Yes / No', '', '', '', 'A social hour before the meal, usually with drinks and hors d\'oeuvres, often while photos are being taken.'],
-  ['', 'Cocktail hour start time', 'Time', '', '', 'Cocktail hour = Yes', ''],
-  ['', 'Music during cocktail hour', 'Yes / No', '', '', 'Cocktail hour = Yes', 'Background music while your guests mingle.'],
-  ['', 'Type of meal', 'Pick one', "Plated dinner, Buffet, Hors d'oeuvres only", 'Yes', '', ''],
+  ['', 'Type of meal', 'Pick one', 'Dinner, Cocktail hour, Both', '', '', 'A cocktail hour is a social hour before the meal, usually with drinks and hors d\'oeuvres, often while photos are being taken.'],
+  ['', 'Cocktail hour start time', 'Time', '', '', 'Type of meal = Cocktail hour, Both', ''],
+  ['', 'Music during cocktail hour', 'Yes / No', '', '', 'Type of meal = Cocktail hour, Both', 'Background music while your guests mingle.'],
   ['', 'Blessing on the food', 'Yes / No', '', '', '', ''],
   ['', 'Blessing by', 'Short answer', '', '', 'Blessing on the food = Yes', ''],
   ['', 'Dinner music', 'Yes / No', '', '', '', 'Background music during the meal.'],
